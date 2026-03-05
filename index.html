@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mini Mission Control — Riverton 24th Ward</title>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getFirestore, doc, setDoc, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -17,45 +16,64 @@ const firebaseConfig = {
   messagingSenderId: "356944124665",
   appId: "1:356944124665:web:b9ff396cbd0ecb9377a028"
 };
-
 const app = initializeApp(firebaseConfig);
 const db  = getFirestore(app);
 
-// ── ZONE DATA ─────────────────────────────────────────────────────────────
 const SAT_ZONES = [
-  { id:"z1", name:"Zone 1", sub:"Zion District 1", d1:"Talo", d2:"Lisiate & Cherise Fevaleaki", homeA:"Filipe Fa",      homeB:"Seleti Fevaleaki", color:"#16856F" },
-  { id:"z2", name:"Zone 2", sub:"Zion District 2", d1:"Gooch", d2:"Aisea Mounga",               homeA:"Malietulua",     homeB:"Tafisi",            color:"#b34a2a" },
-  { id:"z3", name:"Zone 3", sub:"Alma District 1", d1:"Fano", d2:"Niu Takai",                   homeA:"Sau Faungupou",  homeB:"Apo Ahohako",       color:"#5a3aab" },
-  { id:"z4", name:"Zone 4", sub:"Alma District 2", d1:"Saia", d2:"Loa Fa",                      homeA:"Matulino",       homeB:"Danny Steele",       color:"#a8640e" },
-  { id:"z5", name:"Zone 5", sub:"Zion YW",         d1:"Mark & Leilani Barrett", d2:"Grace & Tame Fangupou", homeA:"Albert Tai", homeB:"Siale Hola", color:"#1a5fa8" },
-  { id:"z6", name:"Zone 6", sub:"Alma YW",         d1:"Kalo & Sia Tupouata", d2:"Drina & Seisela Lutui",   homeA:"Seui",       homeB:"Moleni",      color:"#8B3AA8" },
+  { id:"z1", name:"Zone 1", sub:"Zion District 1", d1:"Talo",                   d2:"Lisiate & Cherise Fevaleaki", homeA:"Filipe Fa",     homeB:"Seleti Fevaleaki",  color:"#16856F" },
+  { id:"z2", name:"Zone 2", sub:"Zion District 2", d1:"Gooch",                  d2:"Aisea Mounga",                homeA:"Malietulua",    homeB:"Tafisi",            color:"#b34a2a" },
+  { id:"z3", name:"Zone 3", sub:"Alma District 1", d1:"Fano",                   d2:"Niu Takai",                   homeA:"Sau Faungupou", homeB:"Apo Ahohako",       color:"#5a3aab" },
+  { id:"z4", name:"Zone 4", sub:"Alma District 2", d1:"Saia",                   d2:"Loa Fa",                      homeA:"Matulino",      homeB:"Danny Steele",      color:"#a8640e" },
+  { id:"z5", name:"Zone 5", sub:"Zion YW",         d1:"Mark & Leilani Barrett", d2:"Grace & Tame Fangupou",       homeA:"Albert Tai",    homeB:"Siale Hola",        color:"#1a5fa8" },
+  { id:"z6", name:"Zone 6", sub:"Alma YW",         d1:"Kalo & Sia Tupouata",    d2:"Drina & Seisela Lutui",       homeA:"Seui",          homeB:"Moleni",            color:"#8B3AA8" },
 ];
+
+// Zone 1 Sunday has 3 homes — special structure
 const SUN_ZONES = [
-  { id:"sz1", name:"Zone 1", sub:"Sunday", d1:"Sai & Gooch",      d2:"Niu & Fano",             homeA:"Setima Malietulua", homeB:"Malietulua Family",      color:"#16856F" },
-  { id:"sz2", name:"Zone 2", sub:"Sunday", d1:"Lisiate Fevaleaki", d2:"Mark & Leilani Barrett", homeA:"Heather Uhatafe",   homeB:"Sia Tupouata",           color:"#b34a2a" },
-  { id:"sz3", name:"Zone 3", sub:"Sunday", d1:"Lala & Kim",        d2:"Talo & Alisha",          homeA:"Isi Mataele",       homeB:"Apo & Marie / Te'o Fam", color:"#5a3aab" },
+  {
+    id:"sz1", name:"Zone 1", sub:"Sunday — 3 Homes", color:"#16856F",
+    vehicles:[
+      { vid:"sz1a", driver:"Sai & Gooch",  v1label:"Home A · Setima Malietulua", v2label:"Home C · Te'o Family",       v1home:"Setima Malietulua", v2home:"Te'o Family" },
+      { vid:"sz1b", driver:"Niu & Fano",   v1label:"Home C · Te'o Family",       v2label:"Home B · Malietulua Family",  v1home:"Te'o Family",       v2home:"Malietulua Family" },
+    ]
+  },
+  {
+    id:"sz2", name:"Zone 2", sub:"Sunday", color:"#b34a2a",
+    vehicles:[
+      { vid:"sz2a", driver:"Lisiate Fevaleaki",      v1label:"Home A · Heather Uhatafe", v2label:"Home B · Sia Tupouata",   v1home:"Heather Uhatafe", v2home:"Sia Tupouata" },
+      { vid:"sz2b", driver:"Mark & Leilani Barrett", v1label:"Home B · Sia Tupouata",    v2label:"Home A · Heather Uhatafe",v1home:"Sia Tupouata",    v2home:"Heather Uhatafe" },
+    ]
+  },
+  {
+    id:"sz3", name:"Zone 3", sub:"Sunday", color:"#5a3aab",
+    vehicles:[
+      { vid:"sz3a", driver:"Lala & Kim",    v1label:"Home A · Isi Mataele",   v2label:"Home B · Apo & Marie",  v1home:"Isi Mataele",   v2home:"Apo & Marie" },
+      { vid:"sz3b", driver:"Talo & Alisha", v1label:"Home B · Apo & Marie",   v2label:"Home A · Isi Mataele",  v1home:"Apo & Marie",   v2home:"Isi Mataele" },
+    ]
+  },
 ];
+
 const SAT_TL = [
-  {time:"6:00 PM",label:"Load Up",         h:18,m:0,  type:"normal"},
-  {time:"6:15 PM",label:"DEPART Chapel",   h:18,m:15, type:"key"},
-  {time:"6:20 PM",label:"1st Visit Begins",h:18,m:20, type:"visit"},
-  {time:"6:40 PM",label:"🚪 DOOR KNOCK",   h:18,m:40, type:"knock"},
-  {time:"7:00 PM",label:"Drive to Home B", h:19,m:0,  type:"normal"},
-  {time:"7:10 PM",label:"2nd Visit Begins",h:19,m:10, type:"visit"},
-  {time:"7:30 PM",label:"🚪 DOOR KNOCK",   h:19,m:30, type:"knock"},
-  {time:"7:50 PM",label:"Load Up & Return",h:19,m:50, type:"normal"},
-  {time:"8:00 PM",label:"BACK AT CHAPEL",  h:20,m:0,  type:"key"},
+  {time:"6:00",label:"Load Up",          h:18,m:0,  type:"normal"},
+  {time:"6:15",label:"DEPART",           h:18,m:15, type:"key"},
+  {time:"6:20",label:"1st Visit",        h:18,m:20, type:"visit"},
+  {time:"6:40",label:"🚪 KNOCK",         h:18,m:40, type:"knock"},
+  {time:"7:00",label:"Drive",            h:19,m:0,  type:"normal"},
+  {time:"7:10",label:"2nd Visit",        h:19,m:10, type:"visit"},
+  {time:"7:30",label:"🚪 KNOCK",         h:19,m:30, type:"knock"},
+  {time:"7:50",label:"Return",           h:19,m:50, type:"normal"},
+  {time:"8:00",label:"BACK",             h:20,m:0,  type:"key"},
 ];
 const SUN_TL = [
-  {time:"1:00 PM",label:"Load Up",          h:13,m:0,  type:"normal"},
-  {time:"1:15 PM",label:"DEPART Chapel",    h:13,m:15, type:"key"},
-  {time:"1:20 PM",label:"1st Visit Begins", h:13,m:20, type:"visit"},
-  {time:"1:40 PM",label:"🚪 DOOR KNOCK",    h:13,m:40, type:"knock"},
-  {time:"2:00 PM",label:"Drive to Home B",  h:14,m:0,  type:"normal"},
-  {time:"2:10 PM",label:"2nd Visit Begins", h:14,m:10, type:"visit"},
-  {time:"2:30 PM",label:"🚪 DOOR KNOCK",    h:14,m:30, type:"knock"},
-  {time:"2:50 PM",label:"Load Up & Return", h:14,m:50, type:"normal"},
-  {time:"3:00 PM",label:"BACK AT CHAPEL",   h:15,m:0,  type:"key"},
+  {time:"1:00",label:"Load Up",          h:13,m:0,  type:"normal"},
+  {time:"1:15",label:"DEPART",           h:13,m:15, type:"key"},
+  {time:"1:20",label:"1st Visit",        h:13,m:20, type:"visit"},
+  {time:"1:40",label:"🚪 KNOCK",         h:13,m:40, type:"knock"},
+  {time:"2:00",label:"Drive",            h:14,m:0,  type:"normal"},
+  {time:"2:10",label:"2nd Visit",        h:14,m:10, type:"visit"},
+  {time:"2:30",label:"🚪 KNOCK",         h:14,m:30, type:"knock"},
+  {time:"2:50",label:"Return",           h:14,m:50, type:"normal"},
+  {time:"3:00",label:"BACK",             h:15,m:0,  type:"key"},
 ];
 const STATUS_CFG = {
   standby:{ label:"Standby",    dot:"#64748b", border:"#2a3d5a", bg:"#1e2d42", text:"#94a3b8" },
@@ -65,459 +83,352 @@ const STATUS_CFG = {
   done:   { label:"Complete ✓", dot:"#22d3ee", border:"#0891b2", bg:"#0d1f30", text:"#67e8f9" },
 };
 
-// ── STATE ─────────────────────────────────────────────────────────────────
-const DOC_ID = "miniMission2024";
+const DOC_ID = "miniMission2024v3";
 let board = buildDefault();
 let currentDay = "sat";
 
 function buildDefault() {
   const b = { sat:{}, sun:{}, floatDriver:"", floatStatus:"standby", floatNote:"", log:[] };
   SAT_ZONES.forEach(z => b.sat[z.id] = {status:"standby",v1:false,v2:false,note:""});
-  SUN_ZONES.forEach(z => b.sun[z.id] = {status:"standby",v1:false,v2:false,note:""});
+  SUN_ZONES.forEach(z => {
+    b.sun[z.id] = {status:"standby",note:""};
+    z.vehicles.forEach(v => b.sun[v.vid] = {v1:false,v2:false});
+  });
   return b;
 }
 
-// ── FIRESTORE ────────────────────────────────────────────────────────────
-const boardRef = doc(db, "miniMission", DOC_ID);
-
+const boardRef = doc(db,"miniMission",DOC_ID);
 async function initBoard() {
   syncStatus("connecting");
-  try {
-    const snap = await getDoc(boardRef);
-    if (!snap.exists()) await setDoc(boardRef, board);
-  } catch(e) { console.error(e); }
-  onSnapshot(boardRef, (snap) => {
-    if (snap.exists()) {
-      board = JSON.parse(JSON.stringify(snap.data()));
-      renderAll();
-      syncStatus("live");
-    }
-  }, (e) => { console.error(e); syncStatus("error"); });
+  try { const snap = await getDoc(boardRef); if(!snap.exists()) await setDoc(boardRef,board); } catch(e){}
+  onSnapshot(boardRef,(snap)=>{ if(snap.exists()){ board=JSON.parse(JSON.stringify(snap.data())); renderAll(); syncStatus("live"); } },(e)=>{ syncStatus("error"); });
 }
-
 async function save(patch) {
   syncStatus("saving");
-  try { await setDoc(boardRef, patch, { merge:true }); syncStatus("live"); }
-  catch(e) { console.error(e); syncStatus("error"); }
+  try { await setDoc(boardRef,patch,{merge:true}); syncStatus("live"); } catch(e){ syncStatus("error"); }
 }
-
 function syncStatus(state) {
-  const dot = document.getElementById("sync-dot");
-  const lbl = document.getElementById("sync-label");
-  if (!dot) return;
-  const colors = { live:"#22c55e", saving:"#eab308", connecting:"#3b82f6", error:"#ef4444" };
-  const labels = { live:"Live ✓", saving:"Saving...", connecting:"Connecting...", error:"Offline ✗" };
-  dot.style.background = colors[state]||"#64748b";
-  dot.style.boxShadow = state==="live" ? "0 0 8px #22c55e80" : "none";
-  lbl.textContent = labels[state]||state;
+  const dot=document.getElementById("sync-dot"), lbl=document.getElementById("sync-label");
+  if(!dot) return;
+  dot.style.background={live:"#22c55e",saving:"#eab308",connecting:"#3b82f6",error:"#ef4444"}[state]||"#64748b";
+  dot.style.boxShadow=state==="live"?"0 0 8px #22c55e80":"none";
+  lbl.textContent={live:"Live ✓",saving:"Saving...",connecting:"Connecting...",error:"Offline ✗"}[state]||state;
 }
+function addLog(msg){ const e={t:fmtTime(new Date()),msg}; board.log=[e,...(board.log||[])].slice(0,60); save({log:board.log}); }
 
-function addLog(msg) {
-  const entry = { t: fmtTime(new Date()), msg };
-  board.log = [entry, ...(board.log||[])].slice(0,60);
-  save({ log: board.log });
-}
-
-function saveZone(dayKey, zid) { save({ [dayKey]: { [zid]: board[dayKey][zid] } }); }
-
-// ── ACTIONS ───────────────────────────────────────────────────────────────
-window.setDay = (d) => {
-  currentDay = d;
-  document.querySelectorAll(".day-btn").forEach((b,i) => {
-    b.classList.toggle("active", (i===0&&d==="sat")||(i===1&&d==="sun"));
-  });
+window.setDay = d => {
+  currentDay=d;
+  document.querySelectorAll(".day-btn").forEach((b,i)=>b.classList.toggle("active",(i===0&&d==="sat")||(i===1&&d==="sun")));
   renderAll();
 };
-window.setStatus = (dayKey, zid, status) => {
-  board[dayKey][zid].status = status;
-  const zones = dayKey==="sat"?SAT_ZONES:SUN_ZONES;
-  const z = zones.find(z=>z.id===zid);
-  saveZone(dayKey, zid);
+window.setStatus = (dayKey,zid,status) => {
+  if(!board[dayKey][zid]) board[dayKey][zid]={};
+  board[dayKey][zid].status=status;
+  save({[dayKey]:{[zid]:board[dayKey][zid]}});
+  const zones=dayKey==="sat"?SAT_ZONES:SUN_ZONES;
+  const z=zones.find(z=>z.id===zid);
   addLog(`${z.name} (${z.sub}) → ${STATUS_CFG[status].label}`);
 };
-window.toggleVisit = (dayKey, zid, vkey) => {
-  board[dayKey][zid][vkey] = !board[dayKey][zid][vkey];
-  const zones = dayKey==="sat"?SAT_ZONES:SUN_ZONES;
-  const z = zones.find(z=>z.id===zid);
-  const home = vkey==="v1"?z.homeA:z.homeB;
-  const done = board[dayKey][zid][vkey];
-  if (board[dayKey][zid].v1 && board[dayKey][zid].v2) {
-    board[dayKey][zid].status = "done";
-    addLog(`${z.name} ✅ COMPLETE`);
+window.toggleVisit = (dayKey,vid,vkey) => {
+  if(!board[dayKey][vid]) board[dayKey][vid]={v1:false,v2:false};
+  board[dayKey][vid][vkey]=!board[dayKey][vid][vkey];
+  save({[dayKey]:{[vid]:board[dayKey][vid]}});
+  // Check if whole zone done for sunday
+  if(dayKey==="sun"){
+    SUN_ZONES.forEach(z=>{
+      const allDone=z.vehicles.every(v=>board.sun[v.vid]&&board.sun[v.vid].v1&&board.sun[v.vid].v2);
+      if(allDone){ board.sun[z.id]={...board.sun[z.id],status:"done"}; save({sun:{[z.id]:board.sun[z.id]}}); addLog(`${z.name} ✅ COMPLETE`); }
+    });
   } else {
-    addLog(`${z.name} ${vkey==="v1"?"Visit 1":"Visit 2"} (${home}) ${done?"✓":"-"}`);
+    if(board.sat[vid]&&board.sat[vid].v1&&board.sat[vid].v2){ board.sat[vid].status="done"; save({sat:{[vid]:board.sat[vid]}}); addLog(`${vid} ✅ both visits done`); }
   }
-  saveZone(dayKey, zid);
 };
-window.setNote = (dayKey, zid, val) => { board[dayKey][zid].note = val; saveZone(dayKey, zid); };
-window.setFloat = (key, val) => { board[key] = val; save({ [key]: val }); };
-window.markAllGreen = () => {
-  const zones = currentDay==="sat"?SAT_ZONES:SUN_ZONES;
-  const patch = {};
-  zones.forEach(z => { if(board[currentDay][z.id].status!=="done"){board[currentDay][z.id].status="green";patch[z.id]=board[currentDay][z.id];} });
-  save({ [currentDay]: patch });
-  addLog("All zones → ON TRACK");
+window.setNote=(dayKey,zid,val)=>{ if(!board[dayKey][zid])board[dayKey][zid]={}; board[dayKey][zid].note=val; save({[dayKey]:{[zid]:board[dayKey][zid]}}); };
+window.setFloat=(key,val)=>{ board[key]=val; save({[key]:val}); };
+window.markAllGreen=()=>{
+  const zones=currentDay==="sat"?SAT_ZONES:SUN_ZONES; const patch={};
+  zones.forEach(z=>{ if(!board[currentDay][z.id])board[currentDay][z.id]={}; if(board[currentDay][z.id].status!=="done"){board[currentDay][z.id].status="green";patch[z.id]=board[currentDay][z.id];} });
+  save({[currentDay]:patch}); addLog("All zones → ON TRACK");
 };
-window.resetDay = () => {
+window.resetDay=()=>{
   if(!confirm("Reset today's board?")) return;
-  const zones = currentDay==="sat"?SAT_ZONES:SUN_ZONES;
-  const patch = {};
-  zones.forEach(z => { board[currentDay][z.id]={status:"standby",v1:false,v2:false,note:""}; patch[z.id]=board[currentDay][z.id]; });
-  save({ [currentDay]: patch });
-  addLog("Board reset");
+  const zones=currentDay==="sat"?SAT_ZONES:SUN_ZONES; const patch={};
+  if(currentDay==="sat"){
+    zones.forEach(z=>{ board.sat[z.id]={status:"standby",v1:false,v2:false,note:""}; patch[z.id]=board.sat[z.id]; });
+  } else {
+    zones.forEach(z=>{ board.sun[z.id]={status:"standby",note:""}; patch[z.id]=board.sun[z.id]; z.vehicles.forEach(v=>{ board.sun[v.vid]={v1:false,v2:false}; patch[v.vid]=board.sun[v.vid]; }); });
+  }
+  save({[currentDay]:patch}); addLog("Board reset");
 };
-window.openLog = () => { renderLogModal(); document.getElementById("log-modal").style.display="flex"; };
-window.closeLog = () => { document.getElementById("log-modal").style.display="none"; };
-window.addManualLog = () => {
-  const inp = document.getElementById("log-input");
-  if(inp.value.trim()){ addLog("📝 "+inp.value.trim()); inp.value=""; }
-};
+window.openLog=()=>{ renderLogModal(); document.getElementById("log-modal").style.display="flex"; };
+window.closeLog=()=>{ document.getElementById("log-modal").style.display="none"; };
+window.addManualLog=()=>{ const inp=document.getElementById("log-input"); if(inp.value.trim()){addLog("📝 "+inp.value.trim());inp.value="";} };
 
-// ── RENDER ────────────────────────────────────────────────────────────────
-function renderAll() {
-  renderZones();
-  renderTimeline();
-  updateStats();
-  renderLogModal();
-  syncFloats();
-  updateDayLabel();
-}
+function renderAll(){ renderZones(); renderTimeline(); updateStats(); renderLogModal(); syncFloats(); updateLabels(); }
 
-function syncFloats() {
-  const fd=document.getElementById("float-driver");
-  const fs=document.getElementById("float-status");
-  const fn=document.getElementById("float-note");
+function syncFloats(){
+  const fd=document.getElementById("float-driver"),fs=document.getElementById("float-status"),fn=document.getElementById("float-note");
   if(fd&&document.activeElement!==fd) fd.value=board.floatDriver||"";
   if(fs&&document.activeElement!==fs) fs.value=board.floatStatus||"standby";
   if(fn&&document.activeElement!==fn) fn.value=board.floatNote||"";
 }
-
-function updateDayLabel() {
-  const dl = document.getElementById("day-zone-label");
-  const tl = document.getElementById("tl-label");
-  if(dl) dl.textContent = currentDay==="sat"
-    ? "📍 SATURDAY — 6 ZONES · 12 HOMES · 51 YOUTH  |  Leave: 6:15 PM · Back: 8:00 PM"
-    : "☀️ SUNDAY — 3 ZONES · 6 HOMES · 26 YOUTH  |  Leave: 1:15 PM · Back: 3:00 PM";
-  if(tl) tl.textContent = currentDay==="sat" ? "⏰ SATURDAY TIMELINE" : "⏰ SUNDAY TIMELINE";
+function updateLabels(){
+  const dl=document.getElementById("day-zone-label"),tl=document.getElementById("tl-label");
+  if(dl) dl.textContent=currentDay==="sat"?"📍 SATURDAY — 6 ZONES · 12 HOMES · 51 YOUTH  |  Leave 6:15 PM · Back 8:00 PM":"☀️ SUNDAY — 3 ZONES · 26 YOUTH  |  Zone 1 has 3 homes";
+  if(tl) tl.textContent=currentDay==="sat"?"⏰ SATURDAY TIMELINE":"⏰ SUNDAY TIMELINE";
 }
 
-function renderZones() {
-  const zones = currentDay==="sat"?SAT_ZONES:SUN_ZONES;
-  const container = document.getElementById("zone-grid");
+function renderZones(){
+  const container=document.getElementById("zone-grid");
   if(!container) return;
-  container.innerHTML = "";
-  zones.forEach(z => {
-    const zs = board[currentDay][z.id]||{status:"standby",v1:false,v2:false,note:""};
-    const sc = STATUS_CFG[zs.status]||STATUS_CFG.standby;
-    const card = document.createElement("div");
-    card.className = "zone-card";
-    card.style.borderColor = sc.border;
-    card.style.background = sc.bg;
-    card.innerHTML = `
-      <div class="zone-header">
-        <div class="zone-badge" style="background:${z.color}">${z.name}</div>
-        <div class="zone-homes">
-          <div class="zone-sub">${z.sub}</div>
-          <div class="zone-home-names">🏠 ${z.homeA}  +  🏠 ${z.homeB}</div>
-          <div class="zone-drivers">🚗 ${z.d1}  ·  🚙 ${z.d2}</div>
-        </div>
-        <div class="status-dots">
-          ${Object.entries(STATUS_CFG).map(([key,cfg])=>`
-            <button class="sdot${zs.status===key?" selected":""}"
-              style="background:${cfg.dot};${zs.status===key?"box-shadow:0 0 7px "+cfg.dot+";border-color:#fff":""}"
-              onclick="setStatus('${currentDay}','${z.id}','${key}')"
-              title="${cfg.label}"></button>
-          `).join("")}
-        </div>
-      </div>
-      <div class="zone-body">
-        <div class="visits-row">
-          <div class="visit-box${zs.v1?" checked":""}" onclick="toggleVisit('${currentDay}','${z.id}','v1')">
-            <div class="vcheck">${zs.v1?"✓":""}</div>
-            <div>
-              <div class="vlabel">VISIT 1 · 6:20 PM</div>
-              <div class="vhome">${z.homeA}</div>
-            </div>
+  container.innerHTML="";
+  if(currentDay==="sat"){
+    SAT_ZONES.forEach(z=>{
+      const zs=board.sat[z.id]||{status:"standby",v1:false,v2:false,note:""};
+      const sc=STATUS_CFG[zs.status]||STATUS_CFG.standby;
+      const card=document.createElement("div");
+      card.className="zone-card";
+      card.style.cssText=`border-color:${sc.border};background:${sc.bg}`;
+      card.innerHTML=`
+        <div class="zone-header">
+          <div class="zone-badge" style="background:${z.color}">${z.name}</div>
+          <div class="zone-info">
+            <div class="zone-sub">${z.sub}</div>
+            <div class="zone-homes">🏠 ${z.homeA}  +  🏠 ${z.homeB}</div>
+            <div class="zone-drivers">🚗 ${z.d1}  ·  🚙 ${z.d2}</div>
           </div>
-          <div class="visit-box${zs.v2?" checked":""}" onclick="toggleVisit('${currentDay}','${z.id}','v2')">
-            <div class="vcheck">${zs.v2?"✓":""}</div>
-            <div>
-              <div class="vlabel">VISIT 2 · 7:10 PM</div>
-              <div class="vhome">${z.homeB}</div>
-            </div>
+          <div class="sdots">${Object.entries(STATUS_CFG).map(([k,c])=>`<button class="sdot${zs.status===k?" sel":""}" style="background:${c.dot};${zs.status===k?"box-shadow:0 0 7px "+c.dot+";border-color:#fff":""}" onclick="setStatus('sat','${z.id}','${k}')" title="${c.label}"></button>`).join("")}</div>
+        </div>
+        <div class="zone-body">
+          <div class="visits-row">
+            <div class="vbox${zs.v1?" chk":""}" onclick="toggleVisit('sat','${z.id}','v1')"><div class="vchk">${zs.v1?"✓":""}</div><div><div class="vlbl">VISIT 1 · 6:20 PM</div><div class="vhome">${z.homeA}</div></div></div>
+            <div class="vbox${zs.v2?" chk":""}" onclick="toggleVisit('sat','${z.id}','v2')"><div class="vchk">${zs.v2?"✓":""}</div><div><div class="vlbl">VISIT 2 · 7:10 PM</div><div class="vhome">${z.homeB}</div></div></div>
           </div>
+          <textarea class="note-in" placeholder="Zone notes..." oninput="setNote('sat','${z.id}',this.value)">${escH(zs.note)}</textarea>
+          <div class="zfoot"><span class="slbl" style="color:${sc.text};border-color:${sc.border};background:${sc.bg}">${sc.label}</span><span class="kr">🚪 Next comp knocks @ 20 min</span></div>
+        </div>`;
+      container.appendChild(card);
+    });
+  } else {
+    SUN_ZONES.forEach(z=>{
+      const zs=board.sun[z.id]||{status:"standby",note:""};
+      const sc=STATUS_CFG[zs.status]||STATUS_CFG.standby;
+      const card=document.createElement("div");
+      card.className="zone-card sun-card";
+      card.style.cssText=`border-color:${sc.border};background:${sc.bg}`;
+      const vhtml=z.vehicles.map(v=>{
+        const vs=board.sun[v.vid]||{v1:false,v2:false};
+        return `<div class="veh-row">
+          <div class="veh-driver">🚗 ${v.driver}</div>
+          <div class="veh-visits">
+            <div class="vbox sm${vs.v1?" chk":""}" onclick="toggleVisit('sun','${v.vid}','v1')"><div class="vchk sm">${vs.v1?"✓":""}</div><div class="vhome sm">${v.v1label}</div></div>
+            <div class="vbox sm${vs.v2?" chk":""}" onclick="toggleVisit('sun','${v.vid}','v2')"><div class="vchk sm">${vs.v2?"✓":""}</div><div class="vhome sm">${v.v2label}</div></div>
+          </div>
+        </div>`;
+      }).join("");
+      card.innerHTML=`
+        <div class="zone-header">
+          <div class="zone-badge" style="background:${z.color}">${z.name}</div>
+          <div class="zone-info"><div class="zone-sub">${z.sub}</div></div>
+          <div class="sdots">${Object.entries(STATUS_CFG).map(([k,c])=>`<button class="sdot${zs.status===k?" sel":""}" style="background:${c.dot};${zs.status===k?"box-shadow:0 0 7px "+c.dot+";border-color:#fff":""}" onclick="setStatus('sun','${z.id}','${k}')" title="${c.label}"></button>`).join("")}</div>
         </div>
-        <textarea class="note-input" placeholder="Notes for this zone..."
-          oninput="setNote('${currentDay}','${z.id}',this.value)">${escHtml(zs.note)}</textarea>
-        <div class="zone-footer">
-          <span class="status-label" style="color:${sc.text};border-color:${sc.border};background:${sc.bg}">${sc.label}</span>
-          <span class="knock-reminder">🚪 Knock @ 20 min</span>
-        </div>
-      </div>`;
-    container.appendChild(card);
-  });
+        <div class="zone-body">${vhtml}
+          <textarea class="note-in" placeholder="Zone notes..." oninput="setNote('sun','${z.id}',this.value)">${escH(zs.note)}</textarea>
+          <div class="zfoot"><span class="slbl" style="color:${sc.text};border-color:${sc.border};background:${sc.bg}">${sc.label}</span><span class="kr">🚪 Next comp knocks @ 20 min</span></div>
+        </div>`;
+      container.appendChild(card);
+    });
+  }
 }
 
-function renderTimeline() {
-  const tl = currentDay==="sat"?SAT_TL:SUN_TL;
-  const container = document.getElementById("timeline");
+function renderTimeline(){
+  const tl=currentDay==="sat"?SAT_TL:SUN_TL;
+  const container=document.getElementById("timeline");
   if(!container) return;
-  const nm = nowMins();
-  container.innerHTML = tl.map((item,i) => {
-    const cur = item.h*60+item.m;
-    const nxt = tl[i+1]?tl[i+1].h*60+tl[i+1].m:cur+60;
-    let cls = "upcoming";
-    if(nm>=cur&&nm<nxt) cls="current";
-    else if(nm>=nxt) cls="passed";
-    const isKnock = item.type==="knock";
-    const isKey   = item.type==="key";
-    return `<div class="tl-item">
-      <div class="tl-time ${cls}${isKnock?" knock":isKey?" keyev":""}">${item.time}</div>
-      <div class="tl-label${isKnock?" knock-lbl":""}">${item.label}</div>
-    </div>`;
+  const nm=nowMins();
+  container.innerHTML=tl.map((item,i)=>{
+    const cur=item.h*60+item.m, nxt=tl[i+1]?tl[i+1].h*60+tl[i+1].m:cur+60;
+    let cls=nm>=cur&&nm<nxt?"current":nm>=nxt?"passed":"upcoming";
+    const isKnock=item.type==="knock", isKey=item.type==="key";
+    return `<div class="tl-item"><div class="tl-t ${cls}${isKnock?" knock":isKey?" keyev":""}">${item.time}</div><div class="tl-l${isKnock?" kl":""}">${item.label}</div></div>`;
   }).join("");
 }
 
-function updateStats() {
-  const zones = currentDay==="sat"?SAT_ZONES:SUN_ZONES;
-  const db_ = board[currentDay];
-  let doneV=0, doneZ=0, helpZ=0;
-  zones.forEach(z => {
-    const zs=db_[z.id]||{};
-    if(zs.v1)doneV++; if(zs.v2)doneV++;
-    if(zs.status==="done")doneZ++;
-    if(zs.status==="red")helpZ++;
-  });
-  const totalV=zones.length*2;
-  const pct=Math.round((doneV/totalV)*100);
+function updateStats(){
+  const zones=currentDay==="sat"?SAT_ZONES:SUN_ZONES;
+  let doneV=0,totalV=0,doneZ=0,helpZ=0;
+  if(currentDay==="sat"){
+    totalV=zones.length*2;
+    zones.forEach(z=>{ const zs=board.sat[z.id]||{}; if(zs.v1)doneV++; if(zs.v2)doneV++; if(zs.status==="done")doneZ++; if(zs.status==="red")helpZ++; });
+  } else {
+    SUN_ZONES.forEach(z=>{ totalV+=z.vehicles.length*2; z.vehicles.forEach(v=>{ const vs=board.sun[v.vid]||{}; if(vs.v1)doneV++; if(vs.v2)doneV++; }); const zs=board.sun[z.id]||{}; if(zs.status==="done")doneZ++; if(zs.status==="red")helpZ++; });
+  }
+  const pct=totalV?Math.round(doneV/totalV*100):0;
   setText("stat-youth",currentDay==="sat"?"51":"26");
   setText("stat-zones",`${doneZ}/${zones.length}`);
   setText("stat-visits",`${doneV}/${totalV}`);
   setText("stat-pct",pct+"%");
-  const pf=document.getElementById("prog-fill");
-  if(pf) pf.style.width=pct+"%";
-  const ha=document.getElementById("help-alert");
-  if(ha) ha.style.display=helpZ>0?"flex":"none";
+  const pf=document.getElementById("prog-fill"); if(pf) pf.style.width=pct+"%";
+  const ha=document.getElementById("help-alert"); if(ha) ha.style.display=helpZ>0?"flex":"none";
   if(helpZ>0) setText("help-count",helpZ);
 }
 
-function renderLogModal() {
-  const list=document.getElementById("log-list");
-  if(!list) return;
+function renderLogModal(){
+  const list=document.getElementById("log-list"); if(!list) return;
   const logs=board.log||[];
-  if(!logs.length){ list.innerHTML=`<div style="color:#4a6080;font-size:13px">No events yet.</div>`; return; }
-  list.innerHTML = logs.map(e=>`
-    <div class="log-entry">
-      <div class="log-time">${e.t}</div>
-      <div class="log-msg">${escHtml(e.msg)}</div>
-    </div>`).join("");
+  list.innerHTML=!logs.length?`<div style="color:#4a6080;font-size:13px">No events yet.</div>`:logs.map(e=>`<div class="log-entry"><div class="log-t">${e.t}</div><div class="log-m">${escH(e.msg)}</div></div>`).join("");
 }
 
 function fmtTime(d){ return d.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"}); }
 function nowMins(){ const n=new Date(); return n.getHours()*60+n.getMinutes(); }
 function setText(id,v){ const el=document.getElementById(id); if(el) el.textContent=v; }
-function escHtml(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function escH(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
 setInterval(()=>setText("clock",fmtTime(new Date())),1000);
 setText("clock",fmtTime(new Date()));
 setInterval(renderTimeline,20000);
 initBoard();
 </script>
-
 <style>
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-  :root{
-    --navy:#0d1520;--navy2:#111c2e;--navy3:#1a2740;
-    --gold:#c9a227;--gold-l:#e8c050;
-    --teal:#16856F;--amber:#F59E0B;
-    --gray:#64748b;--border:#1e2d42;
-  }
-  body{font-family:'DM Sans','Segoe UI',system-ui,sans-serif;background:var(--navy);color:#e2e8f0;min-height:100vh;}
-
-  /* HEADER */
-  header{
-    background:linear-gradient(135deg,#111c2e,#162236);
-    border-bottom:2px solid var(--gold);
-    padding:11px 18px;position:sticky;top:0;z-index:50;
-    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
-  }
-  .logo h1{font-size:17px;font-weight:900;color:var(--gold);letter-spacing:1px;}
-  .logo p{font-size:10px;color:#8a7030;margin-top:1px;}
-  .hdr-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
-  .sync-wrap{display:flex;align-items:center;gap:6px;}
-  #sync-dot{width:9px;height:9px;border-radius:50%;background:#3b82f6;transition:all .4s;}
-  #sync-label{font-size:10px;color:var(--gray);}
-  .day-toggle{display:flex;gap:6px;}
-  .day-btn{padding:6px 15px;border-radius:8px;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:#7a9ab5;font-weight:700;font-size:13px;font-family:inherit;transition:all .2s;}
-  .day-btn.active{background:var(--gold);color:var(--navy);border-color:var(--gold);}
-  #clock{background:var(--gold);color:var(--navy);font-weight:900;font-size:17px;padding:6px 14px;border-radius:8px;}
-
-  /* STATUS BAR */
-  .status-bar{background:var(--navy2);border-bottom:1px solid var(--border);padding:9px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
-  .pill{background:var(--navy3);border:1px solid var(--border);border-radius:20px;padding:4px 13px;font-size:12px;display:flex;gap:6px;align-items:center;}
-  .pill .num{color:var(--gold);font-weight:900;font-size:15px;}
-  .pill .err{color:#ef4444;font-weight:900;font-size:15px;}
-  #help-alert{display:none;}
-  .prog-wrap{display:flex;align-items:center;gap:8px;}
-  .prog-bar{width:120px;height:8px;background:var(--navy3);border-radius:4px;overflow:hidden;}
-  #prog-fill{height:100%;background:#16a34a;border-radius:4px;transition:width .5s;width:0%;}
-  .bar-actions{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap;}
-  .btn{padding:5px 13px;border-radius:8px;border:none;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;transition:all .2s;}
-  .btn:hover{opacity:.85;transform:translateY(-1px);}
-  .btn-green{background:var(--teal);color:#fff;}
-  .btn-gold{background:var(--gold);color:var(--navy);}
-  .btn-ghost{background:transparent;color:var(--gray);border:1px solid var(--border);}
-
-  /* KNOCK REMINDER BAR */
-  .knock-bar{background:#2d1e00;border:1px solid var(--amber);border-radius:10px;padding:8px 16px;display:flex;align-items:center;gap:10px;font-size:13px;}
-  .knock-bar .k-icon{font-size:20px;}
-  .knock-bar strong{color:var(--amber);}
-  .knock-bar span{color:#e2e8f0;}
-
-  /* MAIN */
-  main{padding:14px 16px;display:flex;flex-direction:column;gap:14px;}
-  .section-label{font-size:11px;font-weight:700;color:var(--gray);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
-
-  /* TIMELINE */
-  .tl-card{background:var(--navy2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;}
-  #timeline{display:flex;gap:3px;overflow-x:auto;padding-bottom:2px;}
-  .tl-item{flex:1;min-width:68px;display:flex;flex-direction:column;align-items:center;}
-  .tl-time{font-size:10px;font-weight:900;padding:3px 6px;border-radius:12px;margin-bottom:3px;transition:all .3s;white-space:nowrap;}
-  .tl-time.upcoming{background:var(--navy3);color:var(--gray);}
-  .tl-time.current{background:var(--gold);color:var(--navy);box-shadow:0 0 10px #c9a22760;}
-  .tl-time.passed{background:var(--teal);color:#fff;}
-  .tl-time.knock{background:#2d1e00 !important;color:var(--amber) !important;border:1px solid var(--amber);}
-  .tl-time.knock.passed{background:var(--amber) !important;color:var(--navy) !important;}
-  .tl-time.knock.current{background:var(--amber) !important;color:var(--navy) !important;box-shadow:0 0 12px #F59E0B80;}
-  .tl-time.keyev.current{background:var(--gold);box-shadow:0 0 14px #c9a22780;}
-  .tl-label{font-size:9px;color:var(--gray);text-align:center;line-height:1.2;}
-  .tl-label.knock-lbl{color:var(--amber);}
-
-  /* ZONE GRID */
-  #zone-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
-  .zone-card{border:2px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .3s,background .3s;}
-  .zone-header{padding:10px 14px;background:#0f1b2d;display:flex;align-items:flex-start;gap:10px;}
-  .zone-badge{color:#fff;font-weight:900;font-size:11px;padding:3px 10px;border-radius:20px;white-space:nowrap;margin-top:2px;}
-  .zone-homes{flex:1;}
-  .zone-sub{font-size:9px;color:#4a6080;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;}
-  .zone-home-names{font-size:13px;font-weight:700;color:#e2e8f0;}
-  .zone-drivers{font-size:10px;color:#3DAF9A;margin-top:2px;}
-  .status-dots{display:flex;gap:5px;flex-shrink:0;}
-  .sdot{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .2s;flex-shrink:0;}
-  .sdot:hover{transform:scale(1.2);}
-  .sdot.selected{border-color:#fff !important;}
-  .zone-body{padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
-  .visits-row{display:flex;gap:8px;}
-  .visit-box{flex:1;background:#0f1b2d;border:1.5px solid var(--border);border-radius:10px;padding:9px 10px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:all .2s;user-select:none;}
-  .visit-box:hover{border-color:#16856F;}
-  .visit-box.checked{background:#0d2e1f;border-color:#16a34a;}
-  .vcheck{width:20px;height:20px;border-radius:5px;border:2px solid #3a5070;background:transparent;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;flex-shrink:0;transition:all .2s;}
-  .visit-box.checked .vcheck{background:#16a34a;border-color:#16a34a;}
-  .vlabel{font-size:9px;font-weight:700;color:var(--gold);text-transform:uppercase;}
-  .vhome{font-size:12px;color:#e2e8f0;font-weight:600;}
-  .note-input{width:100%;background:#0f1b2d;border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:#94a3b8;font-size:11px;font-family:inherit;resize:vertical;outline:none;min-height:30px;}
-  .note-input:focus{border-color:var(--teal);}
-  .note-input::placeholder{color:#2a3d5a;}
-  .zone-footer{display:flex;align-items:center;justify-content:space-between;}
-  .status-label{font-size:10px;font-weight:700;padding:2px 10px;border-radius:10px;border:1px solid;}
-  .knock-reminder{font-size:10px;color:var(--amber);font-weight:700;}
-
-  /* FLOAT */
-  .float-card{background:var(--navy2);border:2px solid #8b2020;border-radius:14px;padding:14px 16px;}
-  .float-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px;margin-bottom:10px;}
-  .float-box{background:#0f1b2d;border:1px solid var(--border);border-radius:8px;padding:8px 12px;}
-  .float-label{font-size:9px;color:#4a6080;text-transform:uppercase;margin-bottom:4px;}
-  .float-input,.float-select{background:transparent;border:none;color:#e2e8f0;font-size:13px;font-weight:600;width:100%;outline:none;font-family:inherit;}
-  .float-select option{background:#1a2740;}
-  .float-textarea{width:100%;background:#0f1b2d;border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:#94a3b8;font-size:11px;font-family:inherit;resize:vertical;outline:none;}
-
-  /* LOG MODAL */
-  #log-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center;padding:20px;}
-  .modal-box{background:var(--navy2);border:2px solid var(--gold);border-radius:16px;padding:24px;max-width:500px;width:100%;max-height:80vh;display:flex;flex-direction:column;gap:12px;}
-  .modal-header{display:flex;justify-content:space-between;align-items:center;}
-  .modal-title{color:var(--gold);font-weight:900;font-size:16px;}
-  .modal-close{background:#8b2020;color:#fff;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px;}
-  #log-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;}
-  .log-entry{background:#0f1b2d;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:6px 10px;}
-  .log-time{font-size:10px;color:var(--gray);}
-  .log-msg{font-size:12px;color:#e2e8f0;}
-  .log-input-row{display:flex;gap:8px;}
-  .log-text-input{flex:1;background:#0f1b2d;border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:#e2e8f0;font-size:13px;font-family:inherit;outline:none;}
-
-  @media(max-width:600px){
-    header{flex-direction:column;align-items:flex-start;}
-    .bar-actions{margin-left:0;}
-    #zone-grid{grid-template-columns:1fr;}
-  }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--navy:#0d1520;--navy2:#111c2e;--navy3:#1a2740;--gold:#c9a227;--teal:#16856F;--amber:#F59E0B;--gray:#64748b;--border:#1e2d42;}
+body{font-family:'DM Sans','Segoe UI',system-ui,sans-serif;background:var(--navy);color:#e2e8f0;min-height:100vh;}
+header{background:linear-gradient(135deg,#111c2e,#162236);border-bottom:2px solid var(--gold);padding:11px 18px;position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.logo h1{font-size:17px;font-weight:900;color:var(--gold);letter-spacing:1px;}
+.logo p{font-size:10px;color:#8a7030;margin-top:1px;}
+.hdr-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.sync{display:flex;align-items:center;gap:6px;}
+#sync-dot{width:9px;height:9px;border-radius:50%;background:#3b82f6;transition:all .4s;}
+#sync-label{font-size:10px;color:var(--gray);}
+.day-tog{display:flex;gap:6px;}
+.day-btn{padding:6px 15px;border-radius:8px;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:#7a9ab5;font-weight:700;font-size:13px;font-family:inherit;transition:all .2s;}
+.day-btn.active{background:var(--gold);color:#0d1520;border-color:var(--gold);}
+#clock{background:var(--gold);color:#0d1520;font-weight:900;font-size:17px;padding:6px 14px;border-radius:8px;}
+.sbar{background:var(--navy2);border-bottom:1px solid var(--border);padding:9px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.pill{background:var(--navy3);border:1px solid var(--border);border-radius:20px;padding:4px 13px;font-size:12px;display:flex;gap:6px;align-items:center;}
+.num{color:var(--gold);font-weight:900;font-size:15px;}
+.err{color:#ef4444;font-weight:900;font-size:15px;}
+#help-alert{display:none;}
+.prog-w{display:flex;align-items:center;gap:8px;}
+.prog-b{width:120px;height:8px;background:var(--navy3);border-radius:4px;overflow:hidden;}
+#prog-fill{height:100%;background:#16a34a;border-radius:4px;transition:width .5s;width:0%;}
+.bar-acts{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap;}
+.btn{padding:5px 13px;border-radius:8px;border:none;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit;transition:all .2s;}
+.btn:hover{opacity:.85;}
+.btn-g{background:var(--teal);color:#fff;}
+.btn-gold{background:var(--gold);color:#0d1520;}
+.btn-gh{background:transparent;color:var(--gray);border:1px solid var(--border);}
+.knock-bar{background:#2d1e00;border:1px solid var(--amber);border-radius:10px;padding:8px 16px;display:flex;align-items:center;gap:10px;font-size:13px;}
+.knock-bar strong{color:var(--amber);}
+main{padding:14px 16px;display:flex;flex-direction:column;gap:14px;}
+.sec-lbl{font-size:11px;font-weight:700;color:var(--gray);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+.tl-card{background:var(--navy2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;}
+#timeline{display:flex;gap:3px;overflow-x:auto;padding-bottom:2px;}
+.tl-item{flex:1;min-width:62px;display:flex;flex-direction:column;align-items:center;}
+.tl-t{font-size:10px;font-weight:900;padding:3px 5px;border-radius:12px;margin-bottom:3px;transition:all .3s;white-space:nowrap;}
+.tl-t.upcoming{background:var(--navy3);color:var(--gray);}
+.tl-t.current{background:var(--gold);color:#0d1520;box-shadow:0 0 10px #c9a22760;}
+.tl-t.passed{background:var(--teal);color:#fff;}
+.tl-t.knock{background:#2d1e00;color:var(--amber);border:1px solid var(--amber);}
+.tl-t.knock.passed{background:var(--amber);color:#0d1520;}
+.tl-t.knock.current{background:var(--amber);color:#0d1520;box-shadow:0 0 12px #F59E0B80;}
+.tl-t.keyev.current{background:var(--gold);box-shadow:0 0 14px #c9a22780;}
+.tl-l{font-size:9px;color:var(--gray);text-align:center;line-height:1.2;}
+.tl-l.kl{color:var(--amber);}
+#zone-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.zone-card{border:2px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .3s,background .3s;}
+.zone-header{padding:10px 14px;background:#0f1b2d;display:flex;align-items:flex-start;gap:10px;}
+.zone-badge{color:#fff;font-weight:900;font-size:11px;padding:3px 10px;border-radius:20px;white-space:nowrap;margin-top:2px;flex-shrink:0;}
+.zone-info{flex:1;}
+.zone-sub{font-size:9px;color:#4a6080;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;}
+.zone-homes{font-size:13px;font-weight:700;color:#e2e8f0;}
+.zone-drivers{font-size:10px;color:#3DAF9A;margin-top:2px;}
+.sdots{display:flex;gap:5px;flex-shrink:0;}
+.sdot{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .2s;flex-shrink:0;}
+.sdot:hover{transform:scale(1.2);}
+.sdot.sel{border-color:#fff!important;}
+.zone-body{padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
+.visits-row{display:flex;gap:8px;}
+.vbox{flex:1;background:#0f1b2d;border:1.5px solid var(--border);border-radius:10px;padding:9px 10px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:all .2s;user-select:none;}
+.vbox.sm{flex:1;padding:7px 8px;}
+.vbox:hover{border-color:#16856F;}
+.vbox.chk{background:#0d2e1f;border-color:#16a34a;}
+.vchk{width:20px;height:20px;border-radius:5px;border:2px solid #3a5070;background:transparent;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;flex-shrink:0;transition:all .2s;}
+.vchk.sm{width:16px;height:16px;font-size:9px;}
+.vbox.chk .vchk{background:#16a34a;border-color:#16a34a;}
+.vlbl{font-size:9px;font-weight:700;color:var(--gold);text-transform:uppercase;}
+.vhome{font-size:12px;color:#e2e8f0;font-weight:600;}
+.vhome.sm{font-size:10px;}
+.veh-row{background:#0f1b2d;border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;}
+.veh-driver{font-size:11px;font-weight:700;color:#3DAF9A;}
+.veh-visits{display:flex;gap:6px;}
+.note-in{width:100%;background:#0f1b2d;border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:#94a3b8;font-size:11px;font-family:inherit;resize:vertical;outline:none;min-height:30px;}
+.note-in:focus{border-color:var(--teal);}
+.note-in::placeholder{color:#2a3d5a;}
+.zfoot{display:flex;align-items:center;justify-content:space-between;}
+.slbl{font-size:10px;font-weight:700;padding:2px 10px;border-radius:10px;border:1px solid;}
+.kr{font-size:10px;color:var(--amber);font-weight:700;}
+.float-card{background:var(--navy2);border:2px solid #8b2020;border-radius:14px;padding:14px 16px;}
+.float-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px;margin-bottom:10px;}
+.float-box{background:#0f1b2d;border:1px solid var(--border);border-radius:8px;padding:8px 12px;}
+.float-lbl{font-size:9px;color:#4a6080;text-transform:uppercase;margin-bottom:4px;}
+.float-in,.float-sel{background:transparent;border:none;color:#e2e8f0;font-size:13px;font-weight:600;width:100%;outline:none;font-family:inherit;}
+.float-sel option{background:#1a2740;}
+.float-ta{width:100%;background:#0f1b2d;border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:#94a3b8;font-size:11px;font-family:inherit;resize:vertical;outline:none;}
+#log-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center;padding:20px;}
+.modal-box{background:var(--navy2);border:2px solid var(--gold);border-radius:16px;padding:24px;max-width:500px;width:100%;max-height:80vh;display:flex;flex-direction:column;gap:12px;}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;}
+.modal-ttl{color:var(--gold);font-weight:900;font-size:16px;}
+.modal-cls{background:#8b2020;color:#fff;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px;}
+#log-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;}
+.log-entry{background:#0f1b2d;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:6px 10px;}
+.log-t{font-size:10px;color:var(--gray);}
+.log-m{font-size:12px;color:#e2e8f0;}
+.log-row{display:flex;gap:8px;}
+.log-inp{flex:1;background:#0f1b2d;border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:#e2e8f0;font-size:13px;font-family:inherit;outline:none;}
+@media(max-width:600px){header{flex-direction:column;align-items:flex-start;}.bar-acts{margin-left:0;}#zone-grid{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="logo">
-    <h1>🎯 MISSION CONTROL</h1>
-    <p>Riverton 24th Tongan Ward · Live Command Board</p>
-  </div>
-  <div class="hdr-right">
-    <div class="sync-wrap">
-      <div id="sync-dot"></div>
-      <span id="sync-label">Connecting...</span>
-    </div>
-    <div class="day-toggle">
+  <div class="logo"><h1>🎯 MISSION CONTROL</h1><p>Riverton 24th Tongan Ward · Live Command Board</p></div>
+  <div class="hdr-r">
+    <div class="sync"><div id="sync-dot"></div><span id="sync-label">Connecting...</span></div>
+    <div class="day-tog">
       <button class="day-btn active" onclick="setDay('sat')">📅 Saturday</button>
       <button class="day-btn" onclick="setDay('sun')">☀️ Sunday</button>
     </div>
     <div id="clock">--:--</div>
   </div>
 </header>
-
-<div class="status-bar">
+<div class="sbar">
   <div class="pill">Youth <span class="num" id="stat-youth">51</span></div>
   <div class="pill">Zones Done <span class="num" id="stat-zones">0/6</span></div>
   <div class="pill">Visits <span class="num" id="stat-visits">0/12</span></div>
   <div class="pill" id="help-alert">🚨 Needs Help <span class="err" id="help-count">0</span></div>
-  <div class="pill prog-wrap">
-    <div class="prog-bar"><div id="prog-fill"></div></div>
-    <span class="num" id="stat-pct">0%</span>
-  </div>
-  <div class="bar-actions">
-    <button class="btn btn-green" onclick="markAllGreen()">✅ All On Track</button>
-    <button class="btn btn-gold"  onclick="openLog()">📋 Event Log</button>
-    <button class="btn btn-ghost" onclick="resetDay()">🔄 Reset</button>
+  <div class="pill prog-w"><div class="prog-b"><div id="prog-fill"></div></div><span class="num" id="stat-pct">0%</span></div>
+  <div class="bar-acts">
+    <button class="btn btn-g" onclick="markAllGreen()">✅ All On Track</button>
+    <button class="btn btn-gold" onclick="openLog()">📋 Event Log</button>
+    <button class="btn btn-gh" onclick="resetDay()">🔄 Reset</button>
   </div>
 </div>
-
 <main>
-
-  <!-- Door Knock Reminder -->
-  <div class="knock-bar">
-    <div class="k-icon">🚪</div>
-    <div><strong>DOOR KNOCK RULE:</strong> <span>At the 20-minute mark of each visit — the waiting companionship knocks to signal time is up. Saturday: knock at <strong>6:40 PM</strong> and <strong>7:30 PM</strong></span></div>
-  </div>
-
-  <!-- Timeline -->
+  <div class="knock-bar"><span style="font-size:20px">🚪</span><div><strong>DOOR KNOCK RULE:</strong> At the 20-minute mark — the <strong>next companionship</strong> knocks to signal time is up. Saturday: <strong>6:40 PM</strong> and <strong>7:30 PM</strong></div></div>
   <div class="tl-card">
-    <div class="section-label" id="tl-label">⏰ SATURDAY TIMELINE</div>
+    <div class="sec-lbl" id="tl-label">⏰ SATURDAY TIMELINE</div>
     <div id="timeline"></div>
   </div>
-
-  <!-- Zones -->
   <div>
-    <div class="section-label" id="day-zone-label">📍 SATURDAY — 6 ZONES · 12 HOMES · 51 YOUTH</div>
+    <div class="sec-lbl" id="day-zone-label">📍 SATURDAY — 6 ZONES · 12 HOMES · 51 YOUTH</div>
     <div id="zone-grid"></div>
   </div>
-
-  <!-- Float -->
   <div class="float-card">
-    <div class="section-label" style="color:#ef4444">🚗 FLOAT VEHICLE — Support Unit</div>
+    <div class="sec-lbl" style="color:#ef4444">🚗 FLOAT VEHICLE — Support Unit</div>
     <div class="float-grid">
-      <div class="float-box">
-        <div class="float-label">Float Driver</div>
-        <input class="float-input" id="float-driver" placeholder="Driver name..." oninput="setFloat('floatDriver',this.value)">
-      </div>
-      <div class="float-box">
-        <div class="float-label">Status</div>
-        <select class="float-select" id="float-status" onchange="setFloat('floatStatus',this.value)">
+      <div class="float-box"><div class="float-lbl">Float Driver</div><input class="float-in" id="float-driver" placeholder="Driver name..." oninput="setFloat('floatDriver',this.value)"></div>
+      <div class="float-box"><div class="float-lbl">Status</div>
+        <select class="float-sel" id="float-status" onchange="setFloat('floatStatus',this.value)">
           <option value="standby">Standing By</option>
           <option value="deployed">Deployed</option>
           <option value="returning">Returning</option>
@@ -525,27 +436,15 @@ initBoard();
         </select>
       </div>
     </div>
-    <textarea class="float-textarea" id="float-note" rows="2"
-      placeholder="Float log — record zone assists, late arrivals, timing issues..."
-      oninput="setFloat('floatNote',this.value)"></textarea>
+    <textarea class="float-ta" id="float-note" rows="2" placeholder="Float log — zone assists, timing issues..." oninput="setFloat('floatNote',this.value)"></textarea>
   </div>
-
 </main>
-
 <div id="log-modal" onclick="if(event.target===this)closeLog()">
   <div class="modal-box">
-    <div class="modal-header">
-      <div class="modal-title">📋 Event Log</div>
-      <button class="modal-close" onclick="closeLog()">✕</button>
-    </div>
+    <div class="modal-hdr"><div class="modal-ttl">📋 Event Log</div><button class="modal-cls" onclick="closeLog()">✕</button></div>
     <div id="log-list"></div>
-    <div class="log-input-row">
-      <input class="log-text-input" id="log-input" placeholder="Add manual entry..."
-        onkeydown="if(event.key==='Enter')addManualLog()">
-      <button class="btn btn-gold" onclick="addManualLog()">Add</button>
-    </div>
+    <div class="log-row"><input class="log-inp" id="log-input" placeholder="Add manual entry..." onkeydown="if(event.key==='Enter')addManualLog()"><button class="btn btn-gold" onclick="addManualLog()">Add</button></div>
   </div>
 </div>
-
 </body>
 </html>
